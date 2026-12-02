@@ -4,6 +4,7 @@
 #include "log.h"
 #include "scale.h"
 #include "diag.h"
+#include "video_scale.h"
 #include <stdint.h>
 #include <string.h>
 #include <new>
@@ -112,6 +113,9 @@ void OutputWindow::hide(const char *reason)
     }
     refresh_gdi(1);
     wanted_ = 0;
+    if (!strcmp(reason, "video")) {
+        video_hidden_ = 1;
+    }
     if (diag_enabled(DIAG_UI) || diag_enabled(DIAG_TRANSITIONS)) {
         DWORD error = GetLastError();
         diag_frame frame = queue.diag_latest_;
@@ -137,8 +141,8 @@ void OutputWindow::hide(const char *reason)
         }
         SetLastError(error);
     }
-    if (diagnostics_) {
-        log_line("d3d11: hide epoch=%ld", FrameQueue::atomic_read(&queue.epoch_));
+    if (diagnostics_ || !strcmp(reason, "video")) {
+        log_line("d3d11: hide reason=%s epoch=%ld", reason, FrameQueue::atomic_read(&queue.epoch_));
     }
     InterlockedIncrement(&queue.epoch_);
     ShowWindow(child_, SW_HIDE);
@@ -172,6 +176,7 @@ void OutputWindow::update_window(void)
                          : FrameQueue::atomic_read(&failed_) ? "worker_failed"
                          : IsIconic(root_)                   ? "iconic"
                          : blocked_by_dialog()               ? "dialog"
+                         : video_scale_active()              ? "video"
                                                              : NULL;
     if (reason) {
         hide(reason);
@@ -187,9 +192,11 @@ void OutputWindow::update_window(void)
         if (!was_visible) {
             InterlockedExchange(&refresh_, 1);
             SetEvent(wake_);
-            if (diagnostics_) {
-                log_line("d3d11: show epoch=%ld factor=%d", FrameQueue::atomic_read(&queue.epoch_), factor_);
+            if (diagnostics_ || video_hidden_) {
+                log_line("d3d11: show reason=%s epoch=%ld factor=%d", video_hidden_ ? "video" : "frame",
+                         FrameQueue::atomic_read(&queue.epoch_), factor_);
             }
+            video_hidden_ = 0;
         }
     }
 }
@@ -269,6 +276,7 @@ LRESULT OutputWindow::window_message(HWND hwnd, UINT message, WPARAM wp, LPARAM 
         child_ = NULL;
         root_ = NULL;
         wanted_ = 0;
+        video_hidden_ = 0;
         /* A destroyed game window is not a request to restart the backend. */
         InterlockedExchange(&failed_, 1);
     }
@@ -343,6 +351,7 @@ int OutputWindow::frame(HWND destination, HDC source, int factor)
     }
     const char *reason = root != root_                         ? "different_root"
                          : blocked_by_dialog()                 ? "dialog"
+                         : video_scale_active()                ? "video"
                          : !queue.copy_pixels(source, smooth_) ? "copy_failed"
                                                                : NULL;
     if (reason) {

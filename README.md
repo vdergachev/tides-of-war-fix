@@ -17,6 +17,10 @@ Not affiliated with the original developers or publisher. The fix contains only 
   to GDI).
 - **No more 100% CPU core load:** the game sleeps while it waits for messages instead of busy-polling.
 - The "designed for Windows 95" warning is skipped.
+- **In-game videos fill the screen** (scaled with the game, centred, black around), the game continues right after a
+  video ends, and **Esc** skips a video as well as Space.
+- **No process left hanging after exit:** the game no longer gets stuck in its sound cleanup after a video was played;
+  if exit still stalls, the process is closed after 5 seconds.
 
 Every fix can be switched off in `tow_fix.ini`.
 
@@ -33,6 +37,11 @@ Every fix can be switched off in `tow_fix.ini`.
   copy both `.ocx` files into the game folder and run its `setup.bat` once **as administrator**.
   Without them the game crashes when you open the port screen (Trade).
 - The game still checks for its CD.
+- **Videos (optional).** The intro and mission videos are on the original CDs (`BaggX_1`, `BaggX_2`); many copies
+  of the game have empty 0-byte `.avi` files there — copy those folders from the CDs (CD1 → `BaggX_1`,
+  CD2 → `BaggX_2`). The videos use the **Indeo Video 5** codec, which Windows 10/11 no longer include: install a
+  32-bit DirectShow decoder that handles it, for example [LAV Filters](https://github.com/Nevcairiel/LAVFilters/releases)
+  or the K-Lite Codec Pack (tested).
 
 ## Install
 
@@ -75,6 +84,10 @@ For reference, the main keys (`1` = on, `0` = off):
 | `[wake]` | `boats` | `0` | wake, bubbles and ripples around boats |
 | `[smooth_radar]` | `enabled` | `1` | smooth minimap: terrain, ships and ports move smoothly |
 | `[smooth_radar]` | `pointers` | `1` | smooth heading and wind pointers on the minimap |
+| `[video]` | `scale` | `1` | videos fill the scaled window; `0` original 640×480 placement |
+| `[video]` | `end_fix`, `esc_skip` | `1` | continue right after a video ends; Esc skips videos |
+| `[exit]` | `skip_sound_release` | `1` | skip the game's sound cleanup at exit (avoids a hang after videos) |
+| `[exit]` | `watchdog_ms` | `5000` | close the process if exit hangs longer; `0` off |
 
 A log is written to `tow_fix.log` next to `TOW.exe`; please attach it to bug reports.
 

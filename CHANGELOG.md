@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.20.0
+
+- In-game videos fill the screen: scaled with the game and centred on black instead of a small picture in the top-left
+  corner (`[video] scale`).
+- The game continues right after a video ends instead of waiting for a key (modern Windows reports the end of a video
+  differently), and Esc skips videos as well as Space (`[video] end_fix`, `esc_skip`).
+- Videos started from menus and results screens are no longer hidden behind the game picture (only their sound played).
+- The game process no longer stays in memory after exit when a video was played: the game's sound cleanup at exit,
+  which could deadlock in DirectSound, is skipped (`[exit] skip_sound_release`).
+- Exit watchdog: if exiting still takes longer than 5 seconds, the process is closed (`[exit] watchdog_ms`).
+- Videos need the full game (non-empty `.avi` files from the CDs) and a 32-bit DirectShow decoder for Indeo Video 5,
+  see the README.
+
 ## 0.19.0
 
 - The minimap scrolls smoothly: terrain, ships and ports move between game steps instead of jumping, also at full sail

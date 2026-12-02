@@ -46,6 +46,7 @@ class OutputWindow
     int smooth_;
     int factor_;
     int wanted_;
+    int video_hidden_;
     HDC diagnostic_source_;
     int stopping_;
     LONG ready_epoch_;

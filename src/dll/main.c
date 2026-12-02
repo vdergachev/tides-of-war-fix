@@ -15,6 +15,8 @@
 #include "timer_guard.h"
 #include "cargo_pause.h"
 #include "gun_smoke.h"
+#include "exit_guard.h"
+#include "video_scale.h"
 #include "d3d_fix.h"
 #include "ship_capture.h"
 #include "smooth_balls.h"
@@ -25,7 +27,7 @@
 #include "d3d11_out.h"
 #include "../common/sha256.h"
 
-#define TOW_FIX_VERSION "0.19.0"
+#define TOW_FIX_VERSION "0.20.0"
 
 /* Supported game image and CRT entry point, before any game initialization. */
 #define GAME_IMAGE_BASE    0x400000
@@ -120,6 +122,13 @@ typedef struct {
     int max_wait_ms;
     int timer_guard;
     int gun_smoke;
+    int skip_sound_release;
+    unsigned watchdog_ms;
+    int video_scale;
+    int video_end_fix;
+    int video_esc_skip;
+    int video_test_index;
+    int video_test_campaign_end;
     int rgb_device;
     int white_diffuse;
     DWORD untextured_color;
@@ -144,8 +153,17 @@ static int read_settings(const char *dir, tow_settings *settings)
     cargo_pause_configure(path);
     settings->gun_smoke = (int)GetPrivateProfileIntA("gun_smoke", "every_shot", 0, path);
     log_line("[gun_smoke] every_shot=%d", settings->gun_smoke);
+    settings->skip_sound_release = (int)GetPrivateProfileIntA("exit", "skip_sound_release", 1, path);
+    settings->watchdog_ms = GetPrivateProfileIntA("exit", "watchdog_ms", 5000, path);
+    settings->video_scale = (int)GetPrivateProfileIntA("video", "scale", 1, path);
+    settings->video_end_fix = (int)GetPrivateProfileIntA("video", "end_fix", 1, path);
+    settings->video_esc_skip = (int)GetPrivateProfileIntA("video", "esc_skip", 1, path);
+    settings->video_test_index = (int)GetPrivateProfileIntA("video", "test_index", -1, path);
+    settings->video_test_campaign_end = (int)GetPrivateProfileIntA("video", "test_campaign_end", 0, path);
+    log_line("[video] scale=%d end_fix=%d esc_skip=%d", settings->video_scale, settings->video_end_fix,
+             settings->video_esc_skip);
     if (GetFileAttributesA(path) == INVALID_FILE_ATTRIBUTES) {
-        log_line("tow_fix.ini missing; all fixes off");
+        log_line("tow_fix.ini missing; using module defaults");
     }
     settings->game_folder = (int)GetPrivateProfileIntA("game_folder", "enabled", 0, path);
     log_line("[game_folder] enabled=%d", settings->game_folder);
@@ -216,9 +234,13 @@ static void __cdecl tow_init(void)
     }
     if (!accept_game_version()) {
         log_line("gun_smoke: skipped (unknown executable)");
+        log_line("exit_guard: skipped (unknown executable)");
         return;
     }
+    exit_guard_apply(settings.skip_sound_release, settings.watchdog_ms);
     gun_smoke_apply(settings.gun_smoke);
+    video_scale_apply(settings.video_scale, settings.video_end_fix, settings.video_esc_skip,
+                      settings.video_test_index, settings.video_test_campaign_end);
     wake_apply();
     log_line("game_folder: %s", settings.game_folder ? "enabled" : "disabled");
     if (settings.game_folder) {

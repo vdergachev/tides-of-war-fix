@@ -6,6 +6,7 @@ extern "C" {
 
 int log_open(const char *path);
 void log_line(const char *format, ...);
+void log_exit_line(const char *line);
 #ifdef __cplusplus
 }
 #endif

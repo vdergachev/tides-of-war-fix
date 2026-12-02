@@ -9,6 +9,7 @@
 #include "log.h"
 #include "diag.h"
 #include "d3d11_out.h"
+#include "video_scale.h"
 
 /* Verified presentation call and BitBlt import in the supported TOW.exe. */
 #define COPY_CALL_RVA         0x1757b
@@ -1199,6 +1200,10 @@ static void walk_children(HWND parent, unsigned depth)
         DWORD pid = 0;
         GetWindowThreadProcessId(hwnd, &pid);
         if (pid != GetCurrentProcessId() || !(GetWindowLongW(hwnd, GWL_STYLE) & WS_CHILD)) {
+            continue;
+        }
+        /* MovieWnd and its DirectShow renderer already use physical coordinates. */
+        if (video_scale_owns(hwnd)) {
             continue;
         }
         scale_child_window(hwnd);
