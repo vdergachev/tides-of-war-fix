@@ -17,6 +17,7 @@
 #include "gun_smoke.h"
 #include "exit_guard.h"
 #include "video_scale.h"
+#include "splash.h"
 #include "d3d_fix.h"
 #include "ship_capture.h"
 #include "smooth_balls.h"
@@ -27,7 +28,7 @@
 #include "d3d11_out.h"
 #include "../common/sha256.h"
 
-#define TOW_FIX_VERSION "0.20.0"
+#define TOW_FIX_VERSION "0.21.0"
 
 /* Supported game image and CRT entry point, before any game initialization. */
 #define GAME_IMAGE_BASE    0x400000
@@ -241,6 +242,7 @@ static void __cdecl tow_init(void)
     gun_smoke_apply(settings.gun_smoke);
     video_scale_apply(settings.video_scale, settings.video_end_fix, settings.video_esc_skip,
                       settings.video_test_index, settings.video_test_campaign_end);
+    splash_apply();
     wake_apply();
     log_line("game_folder: %s", settings.game_folder ? "enabled" : "disabled");
     if (settings.game_folder) {

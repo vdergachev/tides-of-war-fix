@@ -21,6 +21,7 @@ Not affiliated with the original developers or publisher. The fix contains only 
   video ends, and **Esc** skips a video as well as Space.
 - **No process left hanging after exit:** the game no longer gets stuck in its sound cleanup after a video was played;
   if exit still stalls, the process is closed after 5 seconds.
+- A short author credit (about 4 seconds) is shown once at startup, then the game continues as before.
 
 Every fix can be switched off in `tow_fix.ini`.
 
@@ -95,6 +96,11 @@ A log is written to `tow_fix.log` next to `TOW.exe`; please attach it to bug rep
 
 Visual Studio 2022 Build Tools (x86 C compiler, Windows SDK). Run `build.cmd`; the result is in `build\`.
 `format.cmd` and `lint.cmd` use clang-format/clang-tidy shipped with Visual Studio. See [docs/building.md](docs/building.md).
+
+## Videos, streams and sharing
+
+You are welcome to show the fix in videos and streams. See [PUBLIC_MEDIA.md](PUBLIC_MEDIA.md) for how to credit it
+and what to keep when sharing the fix itself.
 
 ## License
 

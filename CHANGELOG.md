@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.21.0
+
+- A short author credit is shown once at startup (about 4 seconds), then the game continues as before (intro video
+  or menu).
+- New [PUBLIC_MEDIA.md](PUBLIC_MEDIA.md): videos and streams with the fix are welcome; how to credit it and what to keep
+  when sharing the fix itself.
+
 ## 0.20.0
 
 - In-game videos fill the screen: scaled with the game and centred on black instead of a small picture in the top-left
